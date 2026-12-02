@@ -46,6 +46,7 @@ Hard invariants (from `comp_admin_system.puml` legend + admin spec):
 | Backfill marts (**prod-gated**) | `Rscript scripts/backfill_marts.R --start_date=YYYY-MM-DD --end_date=YYYY-MM-DD` |
 | Deploy | CI on push to `main` (test → build → migrate → deploy); manual `./deploy.sh` is legacy |
 | Lint (U1 gates) | `Rscript -e "lintr::lint_dir('.')"` (R, config `.lintr.R`); `ruff check --config pyproject.toml .` (Python admin/, config `pyproject.toml`) |
+| UML syntax (CI gate) | `PLANTUML_JAR=/path/to/plantuml.jar bash scripts/check_puml.sh` |
 | Codegen / Import-check | Not configured — no generators, no import verifier |
 
 ## Layer Rules

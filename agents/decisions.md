@@ -51,7 +51,9 @@ These are constraints that affect current and future implementation.
   Because `stop` cannot terminate a rejection branch, keep every step that
   must run only on success inside that branch's `else Success` fragment;
   a failure branch must end at its fragment boundary and must not be
-  followed by shared steps after the fragment's `end` (KNO-7, 2026-12-02)
+  followed by shared steps after the fragment's `end` (KNO-7, 2026-12-02).
+  The `plantuml` CI job enforces both rules with `scripts/check_puml.sh`
+  (PlantUML `-checkonly`, pinned 1.2026.10) on every PR (KNO-11, 2026-12-02)
 
 ### Testing
 

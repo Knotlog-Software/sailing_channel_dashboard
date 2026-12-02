@@ -60,6 +60,43 @@ jobs:
       - name: Terraform validate (no auth)
         run: terraform -chdir=terraform validate -no-color
 
+  # Job 0c: PlantUML syntax gate (KNO-2) — every .puml must parse and render.
+  # Secret-free; pinned PlantUML version matches the documented convention.
+  plantuml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache PlantUML jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/plantuml/plantuml-1.2026.10.jar
+          key: plantuml-1.2026.10
+
+      - name: Download PlantUML
+        run: |
+          mkdir -p "$HOME/.cache/plantuml"
+          jar="$HOME/.cache/plantuml/plantuml-1.2026.10.jar"
+          if [ ! -f "$jar" ]; then
+            curl -fsSL -o "$jar" \
+              https://github.com/plantuml/plantuml/releases/download/v1.2026.10/plantuml-1.2026.10.jar
+          fi
+
+      - name: Check PlantUML syntax
+        run: |
+          PLANTUML_JAR="$HOME/.cache/plantuml/plantuml-1.2026.10.jar" \
+            bash scripts/check_puml.sh
+
   # Job 1: Run R tests before touching any infrastructure
   test:
     runs-on: ubuntu-latest
