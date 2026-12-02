@@ -325,6 +325,59 @@ def test_uc_2_2_declined_reactivation_does_not_fall_through_to_commit():
     assert not hits, _format(hits)
 
 
+def _hits_for(filename, *label_prefixes):
+    """Return violations for fragments whose label starts with any prefix."""
+    path = os.path.join(SEQ_DIR, filename)
+    return [
+        v
+        for v in analyze_file(path)
+        if any(
+            v["fragment_label"].startswith(prefix)
+            for prefix in label_prefixes
+        )
+    ]
+
+
+def test_uc_2_3_rejections_do_not_fall_through_to_details():
+    """KNO-8 same-class finding: deactivation rejections must end at the alt."""
+    hits = _hits_for(
+        "UC-2.3_deactivate_channel.puml",
+        "Channel not found",
+        "Channel already inactive",
+    )
+    assert not hits, _format(hits)
+
+
+def test_uc_2_4_rejections_do_not_fall_through_to_details():
+    """KNO-8 same-class finding: reactivation rejections must end at the alt."""
+    hits = _hits_for(
+        "UC-2.4_reactivate_channel.puml",
+        "Channel not found",
+        "Channel already active",
+    )
+    assert not hits, _format(hits)
+
+
+def test_uc_2_5_rejections_do_not_fall_through_to_parsing():
+    """KNO-8 same-class finding: import-format rejections must not continue."""
+    hits = _hits_for(
+        "UC-2.5_bulk_import.puml",
+        "Invalid file format",
+        "Spreadsheet has no valid rows",
+    )
+    assert not hits, _format(hits)
+
+
+def test_uc_2_6_rejections_do_not_fall_through_to_review():
+    """KNO-8 same-class finding: an all-invalid import must not reach review."""
+    hits = _hits_for(
+        "UC-2.6_review_import.puml",
+        "All rows invalid or duplicates",
+        "Does not confirm",
+    )
+    assert not hits, _format(hits)
+
+
 def test_no_rejection_branch_falls_through_in_any_diagram():
     """KNO-8 finding 5 scope: the same defect class must not recur anywhere."""
     violations = []
