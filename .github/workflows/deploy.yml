@@ -61,12 +61,17 @@ jobs:
         run: terraform -chdir=terraform validate -no-color
 
   # Job 0c: PlantUML syntax gate (KNO-2) — every .puml must parse and render.
-  # Secret-free; pinned PlantUML version matches the documented convention.
+  # Secret-free; pinned PlantUML version and jar SHA-256 match the documented
+  # convention. The digest is verified after download and after cache restore.
   plantuml:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      PLANTUML_VERSION: "1.2026.10"
+      # SHA-256 of plantuml-1.2026.10.jar from the official GitHub release.
+      PLANTUML_SHA256: "e9bc9e6b2eb715e8c0c929f3dcb5fc1923be13f37599b09c293c66d354e88686"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -80,21 +85,23 @@ jobs:
       - name: Cache PlantUML jar
         uses: actions/cache@v4
         with:
-          path: ~/.cache/plantuml/plantuml-1.2026.10.jar
-          key: plantuml-1.2026.10
+          path: ~/.cache/plantuml/plantuml-${{ env.PLANTUML_VERSION }}.jar
+          key: plantuml-${{ env.PLANTUML_VERSION }}-${{ env.PLANTUML_SHA256 }}
 
-      - name: Download PlantUML
+      - name: Download and verify PlantUML
         run: |
-          mkdir -p "$HOME/.cache/plantuml"
-          jar="$HOME/.cache/plantuml/plantuml-1.2026.10.jar"
+          set -euo pipefail
+          jar="$HOME/.cache/plantuml/plantuml-${PLANTUML_VERSION}.jar"
+          mkdir -p "$(dirname "$jar")"
           if [ ! -f "$jar" ]; then
             curl -fsSL -o "$jar" \
-              https://github.com/plantuml/plantuml/releases/download/v1.2026.10/plantuml-1.2026.10.jar
+              "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
           fi
+          echo "${PLANTUML_SHA256}  ${jar}" | sha256sum -c -
 
       - name: Check PlantUML syntax
         run: |
-          PLANTUML_JAR="$HOME/.cache/plantuml/plantuml-1.2026.10.jar" \
+          PLANTUML_JAR="$HOME/.cache/plantuml/plantuml-${PLANTUML_VERSION}.jar" \
             bash scripts/check_puml.sh
 
   # Job 1: Run R tests before touching any infrastructure
