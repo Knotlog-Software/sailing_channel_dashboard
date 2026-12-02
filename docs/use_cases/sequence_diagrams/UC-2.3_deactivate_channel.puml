@@ -30,31 +30,30 @@ else Channel already inactive
   deactivate ChanInventory
 
 else Channel exists and is active
+  ChanInventory -> ChanInventory : display details and\ndeactivation warning\n(excluded from dashboard,\nETL ceases, data preserved)
+
+  Actor -> ChanInventory : confirm deactivation
+
+  ChanInventory -> ChanMgmtSvc : deactivate channel(channelId)
+  activate ChanMgmtSvc
+
+  ChanMgmtSvc -> BQ : set is_active = FALSE
+  activate BQ
+  BQ --> ChanMgmtSvc : ok
+  deactivate BQ
+
+  ChanMgmtSvc -> ChanMgmtSvc : exclude from active dashboard;\nprevent future ETL collection
+
+  ChanMgmtSvc -> AuditSvc : record: Channel deactivated\n(actor, channel_id, timestamp)
+  activate AuditSvc
+  AuditSvc -> AuditSvc : append audit record
+  AuditSvc --> ChanMgmtSvc : ok
+  deactivate AuditSvc
+
+  ChanMgmtSvc --> ChanInventory : Success(channel)
+  deactivate ChanMgmtSvc
+  ChanInventory --> Actor : show confirmation
+  deactivate ChanInventory
 end
-
-ChanInventory -> ChanInventory : display details and\ndeactivation warning\n(excluded from dashboard,\nETL ceases, data preserved)
-
-Actor -> ChanInventory : confirm deactivation
-
-ChanInventory -> ChanMgmtSvc : deactivate channel(channelId)
-activate ChanMgmtSvc
-
-ChanMgmtSvc -> BQ : set is_active = FALSE
-activate BQ
-BQ --> ChanMgmtSvc : ok
-deactivate BQ
-
-ChanMgmtSvc -> ChanMgmtSvc : exclude from active dashboard;\nprevent future ETL collection
-
-ChanMgmtSvc -> AuditSvc : record: Channel deactivated\n(actor, channel_id, timestamp)
-activate AuditSvc
-AuditSvc -> AuditSvc : append audit record
-AuditSvc --> ChanMgmtSvc : ok
-deactivate AuditSvc
-
-ChanMgmtSvc --> ChanInventory : Success(channel)
-deactivate ChanMgmtSvc
-ChanInventory --> Actor : show confirmation
-deactivate ChanInventory
 
 @enduml

@@ -22,23 +22,22 @@ alt All rows invalid or duplicates
   deactivate BulkImportUI
 
 else Proceedable rows exist
+  Actor -> BulkImportUI : review each classification
+
+  alt Existing inactive channels present
+    Actor -> BulkImportUI : explicitly select whether\nto reactivate each inactive channel
+  else No inactive channels
+  end
+
+  Actor -> BulkImportUI : confirm import to proceed
+
+  alt Does not confirm
+    BulkImportUI --> Actor : take no action
+  else Confirms import — proceed
+    BulkImportUI --> Actor : proceed to commit\n(UC-2.5 steps 8–9)
+  end
+
+  deactivate BulkImportUI
 end
-
-Actor -> BulkImportUI : review each classification
-
-alt Existing inactive channels present
-  Actor -> BulkImportUI : explicitly select whether\nto reactivate each inactive channel
-else No inactive channels
-end
-
-Actor -> BulkImportUI : confirm import to proceed
-
-alt Does not confirm
-  BulkImportUI --> Actor : take no action
-else Confirms import — proceed
-  BulkImportUI --> Actor : proceed to commit\n(UC-2.5 steps 8–9)
-end
-
-deactivate BulkImportUI
 
 @enduml

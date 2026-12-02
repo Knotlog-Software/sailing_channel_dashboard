@@ -30,31 +30,30 @@ else Channel already active
   deactivate ChanInventory
 
 else Channel exists and is inactive
+  ChanInventory -> ChanInventory : display details and\nreactivation prompt\n(BR-011: explicit confirmation required)
+
+  Actor -> ChanInventory : confirm reactivation
+
+  ChanInventory -> ChanMgmtSvc : reactivate channel(channelId)
+  activate ChanMgmtSvc
+
+  ChanMgmtSvc -> BQ : set is_active = TRUE
+  activate BQ
+  BQ --> ChanMgmtSvc : ok
+  deactivate BQ
+
+  ChanMgmtSvc -> ChanMgmtSvc : preserve historical data
+
+  ChanMgmtSvc -> AuditSvc : record: Channel reactivated\n(actor, channel_id, timestamp)
+  activate AuditSvc
+  AuditSvc -> AuditSvc : append audit record
+  AuditSvc --> ChanMgmtSvc : ok
+  deactivate AuditSvc
+
+  ChanMgmtSvc --> ChanInventory : Success(channel)
+  deactivate ChanMgmtSvc
+  ChanInventory --> Actor : show confirmation\n(BR-012: collected by next ETL run)
+  deactivate ChanInventory
 end
-
-ChanInventory -> ChanInventory : display details and\nreactivation prompt\n(BR-011: explicit confirmation required)
-
-Actor -> ChanInventory : confirm reactivation
-
-ChanInventory -> ChanMgmtSvc : reactivate channel(channelId)
-activate ChanMgmtSvc
-
-ChanMgmtSvc -> BQ : set is_active = TRUE
-activate BQ
-BQ --> ChanMgmtSvc : ok
-deactivate BQ
-
-ChanMgmtSvc -> ChanMgmtSvc : preserve historical data
-
-ChanMgmtSvc -> AuditSvc : record: Channel reactivated\n(actor, channel_id, timestamp)
-activate AuditSvc
-AuditSvc -> AuditSvc : append audit record
-AuditSvc --> ChanMgmtSvc : ok
-deactivate AuditSvc
-
-ChanMgmtSvc --> ChanInventory : Success(channel)
-deactivate ChanMgmtSvc
-ChanInventory --> Actor : show confirmation\n(BR-012: collected by next ETL run)
-deactivate ChanInventory
 
 @enduml

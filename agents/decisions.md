@@ -47,7 +47,11 @@ These are constraints that affect current and future implementation.
 
 - Sequence diagrams: group fragments use `alt`/`else` only (`elseif` is
   activity-diagram syntax) and `stop` never appears inside a fragment;
-  both abort rendering (verified PlantUML 1.2026.10, KNO-2, 2026-12-02)
+  both abort rendering (verified PlantUML 1.2026.10, KNO-2, 2026-12-02).
+  Because `stop` cannot terminate a rejection branch, keep every step that
+  must run only on success inside that branch's `else Success` fragment;
+  a failure branch must end at its fragment boundary and must not be
+  followed by shared steps after the fragment's `end` (KNO-7, 2026-12-02)
 
 ### Testing
 
