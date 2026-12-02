@@ -23,7 +23,6 @@ alt Invalid file format
   deactivate BulkImportSvc
   BulkImportUI --> Actor : show "invalid file format" error
   deactivate BulkImportUI
-  stop
 
 else Valid format
 end
@@ -35,7 +34,6 @@ alt Spreadsheet has no valid rows
   deactivate BulkImportSvc
   BulkImportUI --> Actor : inform: spreadsheet is empty
   deactivate BulkImportUI
-  stop
 
 else Has valid rows
 end
@@ -79,7 +77,7 @@ alt Confirms import
 
   alt Quota exceeded during resolution
     BulkImportSvc -> BulkImportSvc : report quota error\nwith resolved rows
-  elseif Per-row API failures
+  else Per-row API failures
     BulkImportSvc -> BulkImportSvc : report per-row errors\nwithout aborting
   end
 
