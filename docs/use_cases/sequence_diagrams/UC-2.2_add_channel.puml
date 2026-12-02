@@ -27,7 +27,6 @@ alt Handle invalid
   deactivate ChanMgmtSvc
   AddChannel --> Actor : show "invalid handle" error
   deactivate AddChannel
-  stop
 
 else Valid handle
 end
@@ -49,7 +48,6 @@ alt API call failed
     AddChannel --> Actor : show API error with details
   end
   deactivate AddChannel
-  stop
 
 else API success
   YT --> ChanMgmtSvc : channel_id + metadata
@@ -66,9 +64,8 @@ alt Existing active record
   deactivate ChanMgmtSvc
   AddChannel --> Actor : inform: channel already tracked\nand active (AF-1)
   deactivate AddChannel
-  stop
 
-elseif Existing inactive record
+else Existing inactive record
   ChanMgmtSvc --> AddChannel : Warning(InactiveChannel)\nchannel is inactive
   deactivate ChanMgmtSvc
   AddChannel --> Actor : inform: channel is inactive;\nrequest reactivation confirmation
@@ -89,7 +86,6 @@ elseif Existing inactive record
     deactivate ChanMgmtSvc
     AddChannel --> Actor : take no action
     deactivate AddChannel
-    stop
   end
 
 else No existing record — new channel

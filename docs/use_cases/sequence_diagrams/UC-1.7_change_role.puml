@@ -32,15 +32,13 @@ alt Self-elevation attempted
   AuthzEngine --> RoleMgmt : reject: self-elevation (BR-004)
   deactivate AuthzEngine
   RoleMgmt --> Actor : reject operation
-  stop
 
-elseif Validation failed
+else Validation failed
   RoleMgmt -> AuthzEngine : validate change
   activate AuthzEngine
   AuthzEngine --> RoleMgmt : reject: invalid change
   deactivate AuthzEngine
   RoleMgmt --> Actor : reject operation; display error
-  stop
 
 else Valid — proceed
   RoleMgmt -> UserMgmtSvc : update role(targetId, newRole)

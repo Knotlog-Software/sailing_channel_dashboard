@@ -28,15 +28,12 @@ Actor -> RoleMgmt : select new role
 
 alt Target is the Owner
   RoleMgmt --> Actor : reject: Owner's role\ncannot be changed (BR-003)
-  stop
 
-elseif New role same as current
+else New role same as current
   RoleMgmt --> Actor : inform: no change needed
-  stop
 
-elseif Super Admin cannot assign Owner
+else Super Admin cannot assign Owner
   RoleMgmt --> Actor : reject: Super Admin\ncannot assign Owner (BR-004)
-  stop
 
 else Valid — proceed
   RoleMgmt -> UserMgmtSvc : update role(targetId, newRole)

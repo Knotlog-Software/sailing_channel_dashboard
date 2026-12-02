@@ -30,7 +30,6 @@ RoleMgmt -> RoleMgmt : display prominent warning\n(ownership transfer, irreversi
 alt Owner does not confirm
   RoleMgmt --> Owner : take no action
   deactivate RoleMgmt
-  stop
 
 else Confirmed — proceed
   Owner -> RoleMgmt : confirm transfer

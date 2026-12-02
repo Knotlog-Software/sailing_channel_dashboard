@@ -20,7 +20,6 @@ BulkImportUI -> BulkImportUI : display import preview\nwith row classifications
 alt All rows invalid or duplicates
   BulkImportUI --> Actor : inform: all rows invalid;\ncommit step unavailable
   deactivate BulkImportUI
-  stop
 
 else Proceedable rows exist
 end

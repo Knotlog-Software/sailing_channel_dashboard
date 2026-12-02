@@ -29,19 +29,16 @@ alt Identity already provisioned
   UserMgmtSvc --> ProvisionForm : Failure(DuplicateIdentity)
   deactivate UserMgmtSvc
   ProvisionForm --> Actor : show "identity already provisioned"
-  stop
 
-elseif Invalid role or missing fields
+else Invalid role or missing fields
   UserMgmtSvc --> ProvisionForm : Failure(InvalidInput)
   deactivate UserMgmtSvc
   ProvisionForm --> Actor : show validation error;\nretain form state
-  stop
 
-elseif Super Admin cannot create Owner
+else Super Admin cannot create Owner
   UserMgmtSvc --> ProvisionForm : Failure(InsufficientAuthority)
   deactivate UserMgmtSvc
   ProvisionForm --> Actor : reject: Super Admin\ncannot create Owner (BR-004)
-  stop
 
 else Valid — proceed
   UserMgmtSvc -> CloudSQL : create admin account\n(identity, email, role, status: Active)

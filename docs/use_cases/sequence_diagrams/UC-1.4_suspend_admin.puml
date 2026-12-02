@@ -23,11 +23,9 @@ deactivate UserMgmtSvc
 
 alt Target is the Owner
   SuspendForm --> Actor : reject: "The Owner account\ncannot be suspended." (BR-003)
-  stop
 
-elseif Target already suspended
+else Target already suspended
   SuspendForm --> Actor : inform: account is\nalready suspended
-  stop
 
 else Valid — proceed
   SuspendForm -> SuspendForm : display account details;\nprompt to confirm suspension

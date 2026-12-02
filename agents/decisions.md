@@ -43,6 +43,12 @@ These are constraints that affect current and future implementation.
   the YouTube API and are never stored as truth
 - `is_active` on `channel_dimensions` gates channel inclusion in the product
 
+### Documentation & UML
+
+- Sequence diagrams: group fragments use `alt`/`else` only (`elseif` is
+  activity-diagram syntax) and `stop` never appears inside a fragment;
+  both abort rendering (verified PlantUML 1.2026.10, KNO-2, 2026-12-02)
+
 ### Testing
 
 - Canonical gate: `Rscript tests/testthat.R` (CI test job on push to `main`)
