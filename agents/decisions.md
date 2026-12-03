@@ -43,6 +43,18 @@ These are constraints that affect current and future implementation.
   the YouTube API and are never stored as truth
 - `is_active` on `channel_dimensions` gates channel inclusion in the product
 
+### Documentation & UML
+
+- Sequence diagrams: group fragments use `alt`/`else` only (`elseif` is
+  activity-diagram syntax) and `stop` never appears inside a fragment;
+  both abort rendering (verified PlantUML 1.2026.10, KNO-2, 2026-12-02).
+  Because `stop` cannot terminate a rejection branch, keep every step that
+  must run only on success inside that branch's `else Success` fragment;
+  a failure branch must end at its fragment boundary and must not be
+  followed by shared steps after the fragment's `end` (KNO-7, 2026-12-02).
+  The `plantuml` CI job enforces both rules with `scripts/check_puml.sh`
+  (PlantUML `-checkonly`, pinned 1.2026.10) on every PR (KNO-11, 2026-12-02).
+
 ### Testing
 
 - Canonical gate: `Rscript tests/testthat.R` (CI test job on push to `main`)

@@ -5,6 +5,8 @@ Every pull request against `main` runs these required checks secret-free
 
 - `lint` — lintr for R sources, ruff for Python `admin/`
 - `terraform` — `fmt -check` + `init -backend=false` + `validate`, no creds
+- `plantuml` — `scripts/check_puml.sh` runs PlantUML `-checkonly` over every
+  `.puml` (Java 21, pinned PlantUML 1.2026.10), no creds
 - `test` — testthat suite; live YouTube contract tests self-skip without a key
 - `trivy-fs-config` — Trivy filesystem + IaC misconfig scans, SARIF upload
 
